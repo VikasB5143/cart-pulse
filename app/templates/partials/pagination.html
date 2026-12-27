@@ -1,0 +1,27 @@
+{% if result.total_pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+  <a
+    href="{{ build_query_url(base_url, query_params, page=result.page - 1) }}"
+    class="page-link {% if result.page <= 1 %}disabled{% endif %}"
+    aria-label="Previous page"
+  >Prev</a>
+
+  {% for p in range(1, result.total_pages + 1) %}
+    {% if p == 1 or p == result.total_pages or (p >= result.page - 2 and p <= result.page + 2) %}
+    <a
+      href="{{ build_query_url(base_url, query_params, page=p) }}"
+      class="page-link {% if p == result.page %}active{% endif %}"
+      {% if p == result.page %}aria-current="page"{% endif %}
+    >{{ p }}</a>
+    {% elif p == result.page - 3 or p == result.page + 3 %}
+    <span class="text-muted" style="padding:0 4px;">&hellip;</span>
+    {% endif %}
+  {% endfor %}
+
+  <a
+    href="{{ build_query_url(base_url, query_params, page=result.page + 1) }}"
+    class="page-link {% if result.page >= result.total_pages %}disabled{% endif %}"
+    aria-label="Next page"
+  >Next</a>
+</nav>
+{% endif %}

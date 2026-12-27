@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="padding-bottom:40px;">
+  <div class="breadcrumbs">
+    <a href="/">Home</a> <span>/</span> <span>{{ page_meta.title }}</span>
+  </div>
+
+  <div class="card" style="max-width:860px;margin-top:8px;padding:34px;">
+    <h1 style="margin:0 0 8px;font-size:28px;color:var(--cp-navy);letter-spacing:-0.02em;">{{ page_meta.title }}</h1>
+    <p class="text-muted" style="margin:0 0 24px;font-size:15.5px;">{{ page_meta.subtitle }}</p>
+
+    {% if page_slug == "about" %}
+      <p><strong>Cart Pulse</strong> is a full-stack marketplace built around one idea: <em>shop at the speed of discovery</em>. Inspired by the convenience of major Indian e-commerce platforms, every workflow — from search and server-validated pricing to transactional inventory locking and role-protected administration — runs end-to-end on Python, FastAPI, SQLAlchemy, and SQLite.</p>
+      <div class="form-grid mt-4">
+        <div style="background:var(--cp-bg);padding:18px;border-radius:var(--radius-sm);border:1px solid var(--cp-border);">
+          <h3 style="margin:0 0 6px;font-size:16px;color:var(--cp-navy);">Transparent Pricing</h3>
+          <p class="text-sm text-muted" style="margin:0;">All monetary amounts are stored as exact integer paise in SQLite and recalculated on the server during cart and checkout flows.</p>
+        </div>
+        <div style="background:var(--cp-bg);padding:18px;border-radius:var(--radius-sm);border:1px solid var(--cp-border);">
+          <h3 style="margin:0 0 6px;font-size:16px;color:var(--cp-navy);">Safe Demo Checkout</h3>
+          <p class="text-sm text-muted" style="margin:0;">Choose Cash on Delivery or our clearly labeled simulated online payment option — real card credentials are never collected.</p>
+        </div>
+      </div>
+
+    {% elif page_slug == "contact" %}
+      <form action="/pages/contact" method="post" style="max-width:600px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="c-name">Your Name</label>
+            <input id="c-name" type="text" name="name" class="form-control" required value="{{ current_user.full_name if current_user else '' }}">
+          </div>
+          <div class="form-field">
+            <label for="c-email">Email Address</label>
+            <input id="c-email" type="email" name="email" class="form-control" required value="{{ current_user.email if current_user else '' }}">
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="c-subject">Subject</label>
+          <input id="c-subject" type="text" name="subject" class="form-control" required placeholder="Order inquiry, product question, feedback...">
+        </div>
+        <div class="form-field">
+          <label for="c-message">Message</label>
+          <textarea id="c-message" name="message" class="form-control" required placeholder="Tell us how we can help..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg">Send Message</button>
+      </form>
+
+    {% elif page_slug == "faq" %}
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="border-bottom:1px solid var(--cp-border);padding-bottom:12px;">
+          <h3 style="margin:0 0 4px;font-size:16px;">How is shipping calculated?</h3>
+          <p class="text-muted" style="margin:0;">Orders with a post-discount subtotal of ₹999 or more ship free. Orders below ₹999 carry a flat ₹79 shipping fee.</p>
+        </div>
+        <div style="border-bottom:1px solid var(--cp-border);padding-bottom:12px;">
+          <h3 style="margin:0 0 4px;font-size:16px;">Are online payments real?</h3>
+          <p class="text-muted" style="margin:0;">No. Cart Pulse offers Cash on Delivery and a clearly labeled simulated online payment mode for demo purposes. No real card numbers or bank details are collected.</p>
+        </div>
+        <div style="border-bottom:1px solid var(--cp-border);padding-bottom:12px;">
+          <h3 style="margin:0 0 4px;font-size:16px;">Can I cancel an order?</h3>
+          <p class="text-muted" style="margin:0;">Yes. Orders in <em>Placed</em>, <em>Confirmed</em>, or <em>Packed</em> status can be cancelled directly from your Order Details page, and product stock is restored automatically once.</p>
+        </div>
+        <div>
+          <h3 style="margin:0 0 4px;font-size:16px;">What coupon codes are available to try?</h3>
+          <p class="text-muted" style="margin:0;">Try <strong>PULSE10</strong> (10% off orders above ₹1,000, up to ₹500), <strong>WELCOME200</strong> (₹200 off orders above ₹1,500), or <strong>FESTIVE15</strong> (15% off orders above ₹3,000, up to ₹1,000).</p>
+        </div>
+      </div>
+
+    {% elif page_slug == "shipping" %}
+      <p>Standard shipping across India takes 3–6 business days after dispatch. Orders above <strong>₹999</strong> qualify for free shipping automatically on checkout. Smaller orders have a flat <strong>₹79</strong> shipping fee.</p>
+      <p>All inventory is validated atomically when you place an order to prevent overselling.</p>
+
+    {% elif page_slug == "returns" %}
+      <p>You may cancel any order from your account while its status is <strong>Placed</strong>, <strong>Confirmed</strong>, or <strong>Packed</strong>. Once cancelled, inventory is restored atomically so no item count is double-credited.</p>
+      <p>Simulated online payments are marked as <em>Refunded (Simulated)</em> immediately upon cancellation.</p>
+
+    {% elif page_slug == "privacy" %}
+      <p>Passwords are stored exclusively as salted Argon2id hashes — plaintext passwords are never saved or logged. Session cookies are signed cryptographically and use HTTP-only flags in production. Customers can only view and modify their own addresses, carts, wishlists, and orders.</p>
+
+    {% elif page_slug == "terms" %}
+      <p>Cart Pulse is an educational full-stack marketplace demonstration. Product pricing, discounts, coupon validation, and stock counts are authoritative on the server. Administrators are managed strictly via server scripts or role assignment, never through public registration.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

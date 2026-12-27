@@ -1,0 +1,38 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Inventory &amp; Stock Control{% endblock %}
+{% block admin_content %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>SKU</th>
+        <th>Category</th>
+        <th>Current Stock</th>
+        <th>Update Stock</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td><strong>{{ p.name }}</strong></td>
+        <td class="text-sm text-muted">{{ p.sku }}</td>
+        <td>{{ p.category.name }}</td>
+        <td>
+          <span class="badge {% if p.stock_quantity == 0 %}badge-danger{% elif p.stock_quantity <= low_stock_threshold %}badge-warning{% else %}badge-success{% endif %}">
+            {{ p.stock_quantity }} units
+          </span>
+        </td>
+        <td>
+          <form action="/admin/inventory/{{ p.id }}/update" method="post" class="flex items-center gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="number" name="stock_quantity" value="{{ p.stock_quantity }}" min="0" class="form-control" style="width:92px;min-height:36px;">
+            <button type="submit" class="btn btn-primary btn-sm">Update</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

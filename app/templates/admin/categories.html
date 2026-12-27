@@ -1,0 +1,56 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Manage Categories{% endblock %}
+{% block admin_content %}
+<div class="admin-grid-2">
+  <section class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Category</th><th>Slug</th><th>Products</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for cat, count in category_rows %}
+        <tr>
+          <td>
+            <div class="flex items-center gap-2">
+              <img src="{{ cat.image_url or '/static/images/placeholder-product.svg' }}" alt="{{ cat.name }}" class="thumb-sm">
+              <strong>{{ cat.name }}</strong>
+            </div>
+          </td>
+          <td class="text-sm text-muted">{{ cat.slug }}</td>
+          <td>{{ count }}</td>
+          <td>{% if cat.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-neutral">Inactive</span>{% endif %}</td>
+          <td>
+            <form action="/admin/categories/{{ cat.id }}/toggle" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-outline btn-sm">{% if cat.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Add Category</h2>
+    <form action="/admin/categories" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-field">
+        <label for="cat-name">Category Name</label>
+        <input id="cat-name" type="text" name="name" class="form-control" required placeholder="e.g. Books & Stationery">
+      </div>
+      <div class="form-field">
+        <label for="cat-desc">Description</label>
+        <textarea id="cat-desc" name="description" class="form-control"></textarea>
+      </div>
+      <div class="form-field">
+        <label for="cat-img">Image URL (optional)</label>
+        <input id="cat-img" type="text" name="image_url" class="form-control" placeholder="/static/images/... or https://...">
+      </div>
+      <div class="form-field">
+        <label for="cat-order">Display Order</label>
+        <input id="cat-order" type="number" name="display_order" value="10" min="0" class="form-control">
+      </div>
+      <button type="submit" class="btn btn-teal btn-block">Create Category</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

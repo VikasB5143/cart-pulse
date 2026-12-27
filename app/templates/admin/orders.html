@@ -1,0 +1,55 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Manage Orders{% endblock %}
+{% block admin_content %}
+<div class="card mb-4">
+  <form action="/admin/orders" method="get" class="flex gap-2" style="flex-wrap:wrap;">
+    <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Order # or customer name..." style="max-width:260px;min-height:40px;">
+    <select name="status_filter" class="form-control" style="max-width:190px;min-height:40px;">
+      <option value="">All Statuses</option>
+      {% for st in order_statuses %}
+      <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline">Filter</button>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Order #</th>
+        <th>Customer</th>
+        <th>Items</th>
+        <th>Payment</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in orders %}
+      <tr>
+        <td><strong>{{ o.order_number }}</strong></td>
+        <td>
+          {{ o.shipping_name }}
+          <div class="text-sm text-muted">{{ o.user.email }}</div>
+        </td>
+        <td>{{ o.items|length }}</td>
+        <td>
+          <div class="text-sm">{{ o.payment_method_label }}</div>
+          <span class="badge badge-neutral">{{ o.payment_status_label }}</span>
+        </td>
+        <td><strong>{{ o.total_paise | inr }}</strong></td>
+        <td><span class="badge {{ o.status | status_badge }}">{{ o.status }}</span></td>
+        <td class="text-sm text-muted">{{ o.created_at | date_only }}</td>
+        <td><a href="/admin/orders/{{ o.id }}" class="btn btn-outline btn-sm">Details</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" style="text-align:center;color:var(--cp-muted);padding:28px;">No orders match your filter.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

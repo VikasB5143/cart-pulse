@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container" style="padding:64px 20px;">
+  <div class="empty-state" style="max-width:560px;margin:0 auto;">
+    <div class="empty-state-icon" style="background:var(--cp-warning-soft);color:var(--cp-warning);">
+      <i data-lucide="alert-triangle" style="width:28px;height:28px;"></i>
+    </div>
+    <h3>500 — Something Went Wrong</h3>
+    <p>{{ error_message or "We ran into an unexpected error. Please try again in a moment." }}</p>
+    <a href="/" class="btn btn-primary">Return Home</a>
+  </div>
+</section>
+{% endblock %}

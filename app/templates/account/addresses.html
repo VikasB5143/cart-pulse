@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="breadcrumbs"><a href="/">Home</a> <span>/</span> <a href="/account">Account</a> <span>/</span> <span>Saved Addresses</span></div>
+  <div class="account-layout">
+    {% include "account/_sidebar.html" %}
+
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <section class="card">
+        <h1 class="card-title" style="font-size:20px;">Saved Shipping Addresses</h1>
+        {% if addresses %}
+        <div class="form-grid">
+          {% for addr in addresses %}
+          <div style="border:1px solid var(--cp-border);border-radius:var(--radius-sm);padding:16px;display:flex;flex-direction:column;gap:6px;">
+            <div class="flex justify-between items-center">
+              <strong>{{ addr.label }}</strong>
+              {% if addr.is_default %}<span class="badge badge-teal">Default</span>{% endif %}
+            </div>
+            <div><strong>{{ addr.recipient_name }}</strong></div>
+            <div class="text-sm text-muted">{{ addr.formatted_one_line() }}</div>
+            <div class="text-sm text-muted">Phone: {{ addr.phone }}</div>
+            <div class="flex gap-2 mt-2" style="margin-top:auto;padding-top:8px;">
+              {% if not addr.is_default %}
+              <form action="/account/addresses/{{ addr.id }}/default" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-outline btn-sm">Set Default</button>
+              </form>
+              {% endif %}
+              <form action="/account/addresses/{{ addr.id }}/delete" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--cp-danger);">Remove</button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted" style="margin:0;">You haven't saved any shipping addresses yet. Add one below for faster checkout.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Add New Address</h2>
+        <form action="/account/addresses" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="a-label">Label</label>
+              <input id="a-label" type="text" name="label" class="form-control" value="Home" required>
+            </div>
+            <div class="form-field">
+              <label for="a-name">Recipient Name</label>
+              <input id="a-name" type="text" name="recipient_name" class="form-control" value="{{ current_user.full_name }}" required>
+            </div>
+            <div class="form-field">
+              <label for="a-phone">Phone Number</label>
+              <input id="a-phone" type="tel" name="phone" class="form-control" value="{{ current_user.phone or '' }}" required placeholder="+91 98765 43210">
+            </div>
+            <div class="form-field">
+              <label for="a-pin">Pincode (6 digits)</label>
+              <input id="a-pin" type="text" name="pincode" class="form-control" required placeholder="400001">
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="a-line1">Address Line 1</label>
+            <input id="a-line1" type="text" name="line1" class="form-control" required placeholder="Flat/House no., Street, Area">
+          </div>
+          <div class="form-field">
+            <label for="a-line2">Address Line 2 <span class="text-muted">(optional)</span></label>
+            <input id="a-line2" type="text" name="line2" class="form-control" placeholder="Landmark, Building">
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="a-city">City</label>
+              <input id="a-city" type="text" name="city" class="form-control" required>
+            </div>
+            <div class="form-field">
+              <label for="a-state">State</label>
+              <input id="a-state" type="text" name="state" class="form-control" required>
+            </div>
+          </div>
+          <label class="checkbox-row mb-3">
+            <input type="checkbox" name="is_default" value="1">
+            <span>Set as my default shipping address</span>
+          </label>
+          <button type="submit" class="btn btn-primary">Save Address</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

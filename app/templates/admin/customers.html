@@ -1,0 +1,31 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Customers{% endblock %}
+{% block admin_content %}
+<p class="text-sm text-muted mb-3">Displays limited account summary data only — passwords and private tokens are never exposed.</p>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Orders</th>
+        <th>Total Spent</th>
+        <th>Joined</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in customer_rows %}
+      <tr>
+        <td><strong>{{ r.full_name }}</strong></td>
+        <td class="text-sm">{{ r.email }}</td>
+        <td><span class="badge {% if r.role == 'admin' %}badge-teal{% else %}badge-neutral{% endif %}">{{ r.role }}</span></td>
+        <td>{{ r.order_count }}</td>
+        <td><strong>{{ r.spent_paise | inr }}</strong></td>
+        <td class="text-sm text-muted">{{ r.created_at | date_only }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

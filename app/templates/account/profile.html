@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="breadcrumbs"><a href="/">Home</a> <span>/</span> <span>My Account</span></div>
+  <div class="account-layout">
+    {% include "account/_sidebar.html" %}
+
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <section class="card">
+        <h1 class="card-title" style="font-size:20px;">Profile Details</h1>
+        <form action="/account/profile" method="post" style="max-width:560px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="form-field">
+            <label for="prof-email">Email Address</label>
+            <input id="prof-email" type="email" value="{{ current_user.email }}" class="form-control" disabled>
+            <span class="form-hint">Email address is used as your unique login identifier.</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="prof-name">Full Name</label>
+              <input id="prof-name" type="text" name="full_name" value="{{ current_user.full_name }}" class="form-control" required>
+            </div>
+            <div class="form-field">
+              <label for="prof-phone">Phone Number</label>
+              <input id="prof-phone" type="tel" name="phone" value="{{ current_user.phone or '' }}" class="form-control" placeholder="+91 98765 43210">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Profile</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Change Password</h2>
+        <form action="/account/password" method="post" style="max-width:560px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="form-field">
+            <label for="cur-pw">Current Password</label>
+            <input id="cur-pw" type="password" name="current_password" class="form-control" required>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="new-pw">New Password</label>
+              <input id="new-pw" type="password" name="new_password" class="form-control" required minlength="8">
+            </div>
+            <div class="form-field">
+              <label for="cfm-pw">Confirm New Password</label>
+              <input id="cfm-pw" type="password" name="confirm_password" class="form-control" required minlength="8">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-outline">Update Password</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

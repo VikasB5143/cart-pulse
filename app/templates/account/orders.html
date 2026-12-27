@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="breadcrumbs"><a href="/">Home</a> <span>/</span> <a href="/account">Account</a> <span>/</span> <span>Orders</span></div>
+  <div class="account-layout">
+    {% include "account/_sidebar.html" %}
+
+    <section>
+      <h1 style="margin:0 0 16px;font-size:22px;color:var(--cp-navy);">Order History</h1>
+      {% if orders %}
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        {% for order in orders %}
+        <article class="card">
+          <div class="flex justify-between items-center" style="flex-wrap:wrap;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--cp-border);margin-bottom:12px;">
+            <div>
+              <strong style="font-size:15.5px;color:var(--cp-navy);">{{ order.order_number }}</strong>
+              <span class="text-sm text-muted" style="margin-left:8px;">Placed {{ order.created_at | date_only }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="badge {{ order.status | status_badge }}">{{ order.status }}</span>
+              <strong style="font-size:16px;">{{ order.total_paise | inr }}</strong>
+            </div>
+          </div>
+          <div class="text-sm text-muted mb-3">
+            {{ order.items|length }} item{% if order.items|length != 1 %}s{% endif %} · {{ order.payment_method_label }} ({{ order.payment_status_label }})
+          </div>
+          <div class="flex justify-between items-center" style="flex-wrap:wrap;gap:10px;">
+            <span class="text-sm">{{ order.items[0].product_name }}{% if order.items|length > 1 %} + {{ order.items|length - 1 }} more{% endif %}</span>
+            <a href="/account/orders/{{ order.order_number }}" class="btn btn-outline btn-sm">View Details &amp; Track</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon"><i data-lucide="package" style="width:28px;height:28px;"></i></div>
+        <h3>No orders yet</h3>
+        <p>When you place an order, you'll be able to track its live delivery status right here.</p>
+        <a href="/products" class="btn btn-primary">Browse Marketplace</a>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

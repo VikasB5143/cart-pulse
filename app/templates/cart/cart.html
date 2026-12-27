@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="breadcrumbs">
+    <a href="/">Home</a> <span>/</span> <span>Shopping Cart</span>
+  </div>
+
+  <h1 style="margin:6px 0 12px;font-size:26px;color:var(--cp-navy);">Shopping Cart ({{ summary.item_count }} item{% if summary.item_count != 1 %}s{% endif %})</h1>
+
+  {% if summary.lines %}
+  <div class="two-col-layout">
+    <div class="card">
+      {% if summary.free_shipping_gap_paise > 0 %}
+      <div class="alert alert-info mb-3">
+        <span>Add <strong>{{ summary.free_shipping_gap_paise | inr }}</strong> more to unlock <strong>free shipping</strong>!</span>
+      </div>
+      {% else %}
+      <div class="alert alert-success mb-3">
+        <span>Your order qualifies for <strong>Free Express Shipping</strong>.</span>
+      </div>
+      {% endif %}
+
+      {% for line in summary.lines %}
+      <div class="cart-item-row">
+        <a href="/products/{{ line.product.slug }}" class="cart-item-img">
+          <img src="{{ line.product.primary_image_url }}" alt="{{ line.product.name }}">
+        </a>
+        <div>
+          <span class="product-brand">{{ line.product.brand }}</span>
+          <h3 style="margin:2px 0 4px;font-size:15px;">
+            <a href="/products/{{ line.product.slug }}">{{ line.product.name }}</a>
+          </h3>
+          <div class="text-sm text-muted">Unit price: {{ line.unit_price_paise | inr }}</div>
+          {% if line.stock_warning %}
+          <div class="badge badge-danger mt-2">{{ line.stock_warning }}</div>
+          {% endif %}
+          <div class="flex items-center gap-3 mt-2" style="flex-wrap:wrap;">
+            <form action="/cart/items/{{ line.item.id }}/update" method="post" class="flex items-center gap-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <div class="qty-control">
+                <button type="submit" name="quantity" value="{{ line.item.quantity - 1 }}" aria-label="Decrease quantity">&minus;</button>
+                <input type="number" value="{{ line.item.quantity }}" readonly aria-label="Quantity">
+                <button type="submit" name="quantity" value="{{ line.item.quantity + 1 }}" {% if line.item.quantity >= line.product.stock_quantity %}disabled{% endif %} aria-label="Increase quantity">+</button>
+              </div>
+            </form>
+            <form action="/cart/items/{{ line.item.id }}/remove" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--cp-danger);">
+                <i data-lucide="trash-2"></i> Remove
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="cart-item-actions" style="text-align:right;">
+          <strong style="font-size:17px;color:var(--cp-navy);">{{ line.line_total_paise | inr }}</strong>
+        </div>
+      </div>
+      {% endfor %}
+
+      <div class="mt-4">
+        <a href="/products" class="btn btn-outline btn-sm"><i data-lucide="arrow-left"></i> Continue Shopping</a>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <aside class="card">
+      <h2 class="card-title">Order Summary</h2>
+
+      <div class="summary-row"><span>Subtotal</span><span>{{ summary.subtotal_paise | inr }}</span></div>
+      {% if summary.discount_paise > 0 %}
+      <div class="summary-row discount">
+        <span>Coupon ({{ summary.coupon.code }})</span>
+        <span>-{{ summary.discount_paise | inr }}</span>
+      </div>
+      {% endif %}
+      <div class="summary-row">
+        <span>Shipping</span>
+        <span>{% if summary.shipping_paise == 0 %}<strong style="color:#027A48;">FREE</strong>{% else %}{{ summary.shipping_paise | inr }}{% endif %}</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total</span>
+        <span>{{ summary.total_paise | inr }}</span>
+      </div>
+
+      <!-- Coupon form -->
+      <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--cp-border);">
+        <label for="coupon-input" class="text-sm" style="font-weight:700;display:block;margin-bottom:8px;">Have a coupon code?</label>
+        {% if summary.coupon %}
+        <div class="flex items-center justify-between" style="background:var(--cp-success-soft);padding:10px 12px;border-radius:var(--radius-sm);border:1px solid #ABEFC6;">
+          <span class="text-sm" style="color:#065F46;font-weight:700;">{{ summary.coupon.code }} applied</span>
+          <form action="/cart/coupon/remove" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-ghost btn-sm" style="color:#912018;min-height:28px;">Remove</button>
+          </form>
+        </div>
+        {% else %}
+        <form action="/cart/coupon/apply" method="post" class="flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input id="coupon-input" type="text" name="code" class="form-control" placeholder="e.g. PULSE10" style="text-transform:uppercase;min-height:40px;">
+          <button type="submit" class="btn btn-outline">Apply</button>
+        </form>
+        {% if summary.coupon_message %}
+        <div class="text-sm mt-2" style="color:var(--cp-danger);">{{ summary.coupon_message }}</div>
+        {% endif %}
+        {% endif %}
+
+        {% if available_coupons %}
+        <div class="mt-3">
+          <span class="text-sm text-muted">Available offers:</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+            {% for c in available_coupons %}
+            <span class="badge badge-teal">{{ c.code }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if summary.has_stock_issue %}
+      <button type="button" class="btn btn-primary btn-block btn-lg mt-4" disabled>Resolve Stock Issues to Checkout</button>
+      {% else %}
+      <a href="/checkout" class="btn btn-teal btn-block btn-lg mt-4">Proceed to Checkout <i data-lucide="arrow-right"></i></a>
+      {% endif %}
+      {% if not current_user %}
+      <p class="text-sm text-muted" style="text-align:center;margin:10px 0 0;">Guest carts merge automatically when you log in.</p>
+      {% endif %}
+    </aside>
+  </div>
+  {% else %}
+  <div class="empty-state" style="margin:24px 0 40px;">
+    <div class="empty-state-icon"><i data-lucide="shopping-cart" style="width:28px;height:28px;"></i></div>
+    <h3>Your cart is empty</h3>
+    <p>Discover electronics, fashion, home essentials, beauty, sports gear, and accessories at great INR prices.</p>
+    <a href="/products" class="btn btn-primary btn-lg">Start Shopping</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

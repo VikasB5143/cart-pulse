@@ -1,0 +1,62 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="brand-mark" style="margin-bottom:12px;">
+          <span class="brand-icon" style="background:rgba(255,255,255,0.08);">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+              <path d="M3 6h4l2.8 12.2a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 1.9-1.4L25 10H8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9.5 14h2.5l1.6-3.2 2.2 6.2 1.6-3h2.8" stroke="#00BFA6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="23.5" r="1.8" fill="#FFFFFF"/>
+              <circle cx="21" cy="23.5" r="1.8" fill="#FFFFFF"/>
+            </svg>
+          </span>
+          <span>
+            <span class="brand-wordmark" style="color:#fff;">Cart<span style="color:var(--cp-teal);">Pulse</span></span>
+            <span class="brand-tagline" style="color:#98A2B3;">Shop at the speed of discovery.</span>
+          </span>
+        </div>
+        <p style="font-size:13.5px; color:#98A2B3; max-width:320px; margin:0;">
+          A modern multi-category marketplace crafted with FastAPI, SQLAlchemy, SQLite, and clean Jinja2 templates. All online payments run in clearly labeled demo mode.
+        </p>
+      </div>
+
+      <div>
+        <h4>Shop Categories</h4>
+        <ul class="footer-links">
+          {% for cat in nav_categories[:6] %}
+          <li><a href="/category/{{ cat.slug }}">{{ cat.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div>
+        <h4>Customer Care</h4>
+        <ul class="footer-links">
+          <li><a href="/account">My Account</a></li>
+          <li><a href="/account/orders">Track Orders</a></li>
+          <li><a href="/account/wishlist">Wishlist</a></li>
+          <li><a href="/cart">Shopping Cart</a></li>
+          <li><a href="/pages/faq">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Company &amp; Policies</h4>
+        <ul class="footer-links">
+          <li><a href="/pages/about">About Us</a></li>
+          <li><a href="/pages/contact">Contact Support</a></li>
+          <li><a href="/pages/shipping">Shipping Policy</a></li>
+          <li><a href="/pages/returns">Returns &amp; Cancellation</a></li>
+          <li><a href="/pages/privacy">Privacy Policy</a></li>
+          <li><a href="/pages/terms">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; {{ current_year }} Cart Pulse. All rights reserved.</span>
+      <span>Built for learning &amp; portfolio showcase · Prices shown in INR (₹)</span>
+    </div>
+  </div>
+</footer>

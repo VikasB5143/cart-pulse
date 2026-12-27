@@ -1,0 +1,86 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Coupons &amp; Promotions{% endblock %}
+{% block admin_content %}
+<div class="admin-grid-2">
+  <section class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Code</th><th>Discount</th><th>Min Order</th><th>Usage</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for c in coupons %}
+        <tr>
+          <td>
+            <strong>{{ c.code }}</strong>
+            <div class="text-sm text-muted">{{ c.description }}</div>
+          </td>
+          <td>
+            {% if c.discount_type == 'percent' %}
+              {{ c.discount_value }}% off{% if c.max_discount_paise %} (up to {{ c.max_discount_paise | inr }}){% endif %}
+            {% else %}
+              {{ c.discount_value | inr }} flat off
+            {% endif %}
+          </td>
+          <td>{{ c.min_order_paise | inr }}</td>
+          <td>{{ c.used_count }}{% if c.usage_limit %} / {{ c.usage_limit }}{% endif %}</td>
+          <td>{% if c.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-neutral">Inactive</span>{% endif %}</td>
+          <td>
+            <form action="/admin/coupons/{{ c.id }}/toggle" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-outline btn-sm">{% if c.is_active %}Disable{% else %}Enable{% endif %}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Create Coupon</h2>
+    <form action="/admin/coupons" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-field">
+        <label for="cp-code">Coupon Code</label>
+        <input id="cp-code" type="text" name="code" class="form-control" required placeholder="SAVE250" style="text-transform:uppercase;">
+      </div>
+      <div class="form-field">
+        <label for="cp-desc">Description</label>
+        <input id="cp-desc" type="text" name="description" class="form-control" placeholder="Flat ₹250 off weekend orders">
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="cp-type">Type</label>
+          <select id="cp-type" name="discount_type" class="form-control">
+            <option value="percent">Percentage (%)</option>
+            <option value="flat">Flat Amount (₹)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="cp-val">Value (% or ₹)</label>
+          <input id="cp-val" type="number" step="0.01" min="1" name="discount_value" class="form-control" required>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="cp-min">Min Order (₹)</label>
+          <input id="cp-min" type="number" min="0" name="min_order_rupees" value="0" class="form-control">
+        </div>
+        <div class="form-field">
+          <label for="cp-cap">Max Discount (₹, optional)</label>
+          <input id="cp-cap" type="number" min="0" name="max_discount_rupees" class="form-control">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="cp-limit">Usage Limit (optional)</label>
+          <input id="cp-limit" type="number" min="1" name="usage_limit" class="form-control">
+        </div>
+        <div class="form-field">
+          <label for="cp-until">Valid Until (optional)</label>
+          <input id="cp-until" type="date" name="valid_until" class="form-control">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-teal btn-block">Create Coupon</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

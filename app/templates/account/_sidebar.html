@@ -1,0 +1,17 @@
+<aside class="account-nav" aria-label="Account navigation">
+  <div style="padding:10px 12px 12px;border-bottom:1px solid var(--cp-border);margin-bottom:8px;">
+    <strong style="display:block;color:var(--cp-navy);">{{ current_user.full_name }}</strong>
+    <span class="text-sm text-muted">{{ current_user.email }}</span>
+  </div>
+  <a href="/account" class="{% if active_account_tab == 'profile' %}active{% endif %}"><i data-lucide="user"></i> Profile &amp; Security</a>
+  <a href="/account/orders" class="{% if active_account_tab == 'orders' %}active{% endif %}"><i data-lucide="package"></i> My Orders</a>
+  <a href="/account/addresses" class="{% if active_account_tab == 'addresses' %}active{% endif %}"><i data-lucide="map-pin"></i> Saved Addresses</a>
+  <a href="/account/wishlist" class="{% if active_account_tab == 'wishlist' %}active{% endif %}"><i data-lucide="heart"></i> Wishlist</a>
+  {% if current_user.is_admin %}
+  <a href="/admin"><i data-lucide="layout-dashboard"></i> Admin Dashboard</a>
+  {% endif %}
+  <form action="/logout" method="post" style="margin-top:8px;border-top:1px solid var(--cp-border);padding-top:8px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" style="color:var(--cp-danger);"><i data-lucide="log-out"></i> Log Out</button>
+  </form>
+</aside>

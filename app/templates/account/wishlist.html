@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="breadcrumbs"><a href="/">Home</a> <span>/</span> <a href="/account">Account</a> <span>/</span> <span>Wishlist</span></div>
+  <div class="account-layout">
+    {% include "account/_sidebar.html" %}
+
+    <section>
+      <h1 style="margin:0 0 16px;font-size:22px;color:var(--cp-navy);">My Wishlist ({{ wishlist_items|length }})</h1>
+      {% if wishlist_items %}
+      <div class="product-grid grid-3">
+        {% for w in wishlist_items %}
+          {% set product = w.product %}
+          {% include "partials/product_card.html" %}
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon"><i data-lucide="heart" style="width:28px;height:28px;"></i></div>
+        <h3>Your wishlist is empty</h3>
+        <p>Tap the heart icon on any product to save it here for later.</p>
+        <a href="/products" class="btn btn-primary">Explore Products</a>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

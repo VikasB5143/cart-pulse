@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="padding:36px 20px 52px;">
+  <div class="card" style="max-width:740px;margin:0 auto;padding:34px;">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div class="empty-state-icon" style="background:var(--cp-success-soft);color:#027A48;width:64px;height:64px;border-radius:50%;">
+        <i data-lucide="check-circle-2" style="width:34px;height:34px;"></i>
+      </div>
+      <h1 style="margin:6px 0 4px;font-size:28px;color:var(--cp-navy);">Order Confirmed!</h1>
+      <p class="text-muted" style="margin:0;">Thank you for shopping with Cart Pulse. Your order number is <strong style="color:var(--cp-navy);">{{ order.order_number }}</strong>.</p>
+    </div>
+
+    <div class="form-grid" style="background:var(--cp-bg);padding:16px;border-radius:var(--radius-sm);border:1px solid var(--cp-border);margin-bottom:20px;">
+      <div>
+        <span class="text-sm text-muted">Status</span>
+        <div><span class="badge {{ order.status | status_badge }}">{{ order.status }}</span></div>
+      </div>
+      <div>
+        <span class="text-sm text-muted">Payment</span>
+        <div><strong>{{ order.payment_method_label }}</strong></div>
+        {% if order.payment_reference %}
+        <div class="text-sm text-muted">Demo Ref: {{ order.payment_reference }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <span class="text-sm text-muted">Shipping To</span>
+        <div><strong>{{ order.shipping_name }}</strong></div>
+        <div class="text-sm text-muted">{{ order.formatted_address }}</div>
+      </div>
+      <div>
+        <span class="text-sm text-muted">Total Paid / Payable</span>
+        <div style="font-size:20px;font-weight:800;color:var(--cp-navy);">{{ order.total_paise | inr }}</div>
+      </div>
+    </div>
+
+    <h3 style="margin:0 0 10px;font-size:16px;">Ordered Items</h3>
+    {% for item in order.items %}
+    <div class="flex justify-between items-center" style="padding:10px 0;border-bottom:1px solid var(--cp-border);">
+      <div>
+        <strong>{{ item.product_name }}</strong>
+        <div class="text-sm text-muted">Qty: {{ item.quantity }} × {{ item.unit_price_paise | inr }}</div>
+      </div>
+      <strong>{{ item.line_total_paise | inr }}</strong>
+    </div>
+    {% endfor %}
+
+    <div class="flex gap-3 mt-4" style="justify-content:center;flex-wrap:wrap;">
+      <a href="/account/orders/{{ order.order_number }}" class="btn btn-primary">Track Order</a>
+      <a href="/products" class="btn btn-outline">Continue Shopping</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

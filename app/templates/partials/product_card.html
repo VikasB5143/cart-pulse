@@ -1,0 +1,74 @@
+{% set is_saved = product.id in wishlist_ids %}
+<article class="product-card">
+  <div class="product-media">
+    <a href="/products/{{ product.slug }}" aria-label="View {{ product.name }}">
+      <img src="{{ product.primary_image_url }}" alt="{{ product.name }}" loading="lazy">
+    </a>
+
+    <div class="product-badges">
+      {% if product.discount_percent > 0 %}
+      <span class="badge badge-sale">-{{ product.discount_percent }}%</span>
+      {% endif %}
+      {% if product.stock_quantity == 0 %}
+      <span class="badge badge-danger">Out of stock</span>
+      {% elif product.is_new_arrival %}
+      <span class="badge badge-teal">New</span>
+      {% elif product.is_bestseller %}
+      <span class="badge badge-neutral">Bestseller</span>
+      {% endif %}
+    </div>
+
+    <form action="/wishlist/toggle/{{ product.id }}" method="post" class="js-wishlist-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="next" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
+      <button
+        type="submit"
+        class="wishlist-btn {% if is_saved %}saved{% endif %}"
+        aria-label="{% if is_saved %}Remove {{ product.name }} from wishlist{% else %}Add {{ product.name }} to wishlist{% endif %}"
+        title="{% if is_saved %}Remove from wishlist{% else %}Save to wishlist{% endif %}"
+      >
+        <i data-lucide="heart" style="width:17px;height:17px;"></i>
+      </button>
+    </form>
+  </div>
+
+  <div class="product-body">
+    <div class="product-meta-top">
+      <span class="product-brand">{{ product.brand }}</span>
+      {% if product.rating_count > 0 %}
+      <span class="rating-pill" title="{{ product.rating_avg }} out of 5 ({{ product.rating_count }} reviews)">
+        <i data-lucide="star"></i>
+        {{ "%.1f"|format(product.rating_avg) }}
+      </span>
+      {% endif %}
+    </div>
+
+    <h3 class="product-title">
+      <a href="/products/{{ product.slug }}">{{ product.name }}</a>
+    </h3>
+
+    <div class="price-row">
+      <span class="price-current">{{ product.price_paise | inr }}</span>
+      {% if product.compare_at_price_paise and product.compare_at_price_paise > product.price_paise %}
+      <span class="price-original">{{ product.compare_at_price_paise | inr }}</span>
+      <span class="price-off">{{ product.discount_percent }}% off</span>
+      {% endif %}
+    </div>
+
+    <div class="product-card-footer">
+      {% if product.stock_quantity > 0 %}
+      <form action="/cart/add" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <input type="hidden" name="next" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
+        <button type="submit" class="btn btn-primary btn-block btn-sm">
+          <i data-lucide="shopping-cart"></i> Add to Cart
+        </button>
+      </form>
+      {% else %}
+      <button type="button" class="btn btn-outline btn-block btn-sm" disabled>Out of Stock</button>
+      {% endif %}
+    </div>
+  </div>
+</article>

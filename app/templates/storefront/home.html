@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <!-- Hero Section (DB-driven PromoBanner) -->
+  {% set hero = hero_banners[0] if hero_banners else None %}
+  <section class="hero-section">
+    <div class="hero-card">
+      <div class="hero-content">
+        <span class="hero-eyebrow">
+          <i data-lucide="zap" style="width:13px;height:13px;"></i>
+          {{ hero.eyebrow if hero else "Curated Marketplace" }}
+        </span>
+        <h1>{{ hero.title if hero else "Shop at the speed of discovery." }}</h1>
+        <p>{{ hero.subtitle if hero else "Explore top-rated electronics, fashion, home essentials, beauty, fitness gear, and everyday accessories at transparent INR pricing." }}</p>
+        <div class="hero-actions">
+          <a href="{{ hero.cta_url if hero else '/products' }}" class="btn btn-teal btn-lg">
+            {{ hero.cta_label if hero else "Explore Products" }}
+            <i data-lucide="arrow-right"></i>
+          </a>
+          {% if hero and hero.secondary_cta_label and hero.secondary_cta_url %}
+          <a href="{{ hero.secondary_cta_url }}" class="btn btn-outline btn-lg" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.28);">
+            {{ hero.secondary_cta_label }}
+          </a>
+          {% else %}
+          <a href="/products?deals=1" class="btn btn-outline btn-lg" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.28);">
+            View Deals
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="hero-media">
+        <img src="{{ hero.image_url if (hero and hero.image_url) else '/static/images/hero-showcase.jpg' }}" alt="Cart Pulse curated products showcase">
+      </div>
+    </div>
+
+    <div class="trust-strip">
+      <div class="trust-item">
+        <span class="trust-icon"><i data-lucide="truck"></i></span>
+        <div><strong>Free Express Shipping</strong><span>On orders above {{ free_shipping_threshold_paise | inr }}</span></div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon"><i data-lucide="shield-check"></i></span>
+        <div><strong>Verified Pricing</strong><span>Server-checked INR totals</span></div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon"><i data-lucide="refresh-ccw"></i></span>
+        <div><strong>Easy Cancellations</strong><span>Instant stock release pre-dispatch</span></div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon"><i data-lucide="tag"></i></span>
+        <div><strong>Member Coupons</strong><span>Save extra with PULSE10</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shop by Category -->
+  <section class="section-block">
+    <div class="section-header">
+      <div>
+        <h2>Shop by Category</h2>
+        <p>Curated collections across six essential departments</p>
+      </div>
+      <a href="/products" class="section-link">View all <i data-lucide="arrow-right" style="width:16px;height:16px;"></i></a>
+    </div>
+    <div class="category-grid">
+      {% for cat in categories %}
+      <a href="/category/{{ cat.slug }}" class="category-card">
+        <div class="category-img-wrap">
+          <img src="{{ cat.image_url or '/static/images/placeholder-product.svg' }}" alt="{{ cat.name }}" loading="lazy">
+        </div>
+        <div class="category-card-body">
+          <strong>{{ cat.name }}</strong>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Featured Products -->
+  {% if featured_products %}
+  <section class="section-block">
+    <div class="section-header">
+      <div>
+        <h2>Featured Picks</h2>
+        <p>Handpicked standout gear loved by Cart Pulse shoppers</p>
+      </div>
+      <a href="/products?tag=featured" class="section-link">See all featured <i data-lucide="arrow-right" style="width:16px;height:16px;"></i></a>
+    </div>
+    <div class="product-grid">
+      {% for product in featured_products[:4] %}
+        {% include "partials/product_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Promo Strip Banner -->
+  {% if strip_banner %}
+  <section class="promo-strip">
+    <div>
+      <span class="badge badge-sale">{{ strip_banner.eyebrow }}</span>
+      <h3>{{ strip_banner.title }}</h3>
+      <p>{{ strip_banner.subtitle }}</p>
+    </div>
+    <a href="{{ strip_banner.cta_url }}" class="btn btn-teal btn-lg">
+      {{ strip_banner.cta_label }} <i data-lucide="arrow-right"></i>
+    </a>
+  </section>
+  {% endif %}
+
+  <!-- Best Sellers -->
+  {% if bestseller_products %}
+  <section class="section-block">
+    <div class="section-header">
+      <div>
+        <h2>Best Sellers</h2>
+        <p>Our most popular products across India right now</p>
+      </div>
+      <a href="/products?tag=bestsellers" class="section-link">Explore best sellers <i data-lucide="arrow-right" style="width:16px;height:16px;"></i></a>
+    </div>
+    <div class="product-grid">
+      {% for product in bestseller_products[:4] %}
+        {% include "partials/product_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Discounted Deals -->
+  {% if deal_products %}
+  <section class="section-block">
+    <div class="section-header">
+      <div>
+        <h2>Biggest Discounts</h2>
+        <p>Limited-stock markdowns calculated straight from MRP</p>
+      </div>
+      <a href="/products?deals=1" class="section-link" style="color:var(--cp-sale);">Shop all deals <i data-lucide="arrow-right" style="width:16px;height:16px;"></i></a>
+    </div>
+    <div class="product-grid">
+      {% for product in deal_products[:4] %}
+        {% include "partials/product_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- New Arrivals -->
+  {% if new_arrivals %}
+  <section class="section-block" style="padding-bottom:10px;">
+    <div class="section-header">
+      <div>
+        <h2>New Arrivals</h2>
+        <p>Fresh releases just added to the marketplace</p>
+      </div>
+      <a href="/products?tag=new" class="section-link">View new drops <i data-lucide="arrow-right" style="width:16px;height:16px;"></i></a>
+    </div>
+    <div class="product-grid">
+      {% for product in new_arrivals[:4] %}
+        {% include "partials/product_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

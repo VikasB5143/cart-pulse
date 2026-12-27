@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="breadcrumbs">
+    <a href="/">Home</a> <span>/</span> <a href="/cart">Cart</a> <span>/</span> <span>Checkout</span>
+  </div>
+
+  <!-- 4-Step Progress Bar -->
+  <div class="stepper" role="navigation" aria-label="Checkout steps">
+    <a href="/checkout?step=1" class="step-item {% if step == 1 %}active{% elif step > 1 %}done{% endif %}">
+      <span class="step-num">1</span> <span>Review Cart</span>
+    </a>
+    <a href="/checkout?step=2" class="step-item {% if step == 2 %}active{% elif step > 2 %}done{% endif %}">
+      <span class="step-num">2</span> <span>Shipping Address</span>
+    </a>
+    <a href="{% if selected_address %}/checkout?step=3{% else %}#{% endif %}" class="step-item {% if step == 3 %}active{% elif step > 3 %}done{% endif %}">
+      <span class="step-num">3</span> <span>Payment</span>
+    </a>
+    <div class="step-item {% if step == 4 %}active{% endif %}">
+      <span class="step-num">4</span> <span>Review &amp; Place</span>
+    </div>
+  </div>
+
+  <div class="two-col-layout">
+    <div class="card">
+      {% if step == 1 %}
+        <h2 class="card-title">Step 1: Review your items</h2>
+        {% for line in summary.lines %}
+        <div class="cart-item-row">
+          <div class="cart-item-img"><img src="{{ line.product.primary_image_url }}" alt="{{ line.product.name }}"></div>
+          <div>
+            <strong>{{ line.product.name }}</strong>
+            <div class="text-sm text-muted">Qty: {{ line.item.quantity }} × {{ line.unit_price_paise | inr }}</div>
+          </div>
+          <strong>{{ line.line_total_paise | inr }}</strong>
+        </div>
+        {% endfor %}
+        <div class="flex justify-between mt-4" style="flex-wrap:wrap;gap:10px;">
+          <a href="/cart" class="btn btn-outline">Edit Cart</a>
+          <a href="/checkout?step=2" class="btn btn-teal btn-lg">Continue to Shipping <i data-lucide="arrow-right"></i></a>
+        </div>
+
+      {% elif step == 2 %}
+        <h2 class="card-title">Step 2: Select or enter a shipping address</h2>
+        <form action="/checkout/address" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+          {% if addresses %}
+          <div class="mb-3">
+            {% for addr in addresses %}
+            <label class="option-card">
+              <input type="radio" name="address_mode" value="existing" {% if selected_address and selected_address.id == addr.id %}checked{% endif %} onchange="document.getElementById('selectedAddrInput').value='{{ addr.id }}'">
+              <div>
+                <strong>{{ addr.label }} — {{ addr.recipient_name }}</strong>
+                {% if addr.is_default %}<span class="badge badge-teal" style="margin-left:6px;">Default</span>{% endif %}
+                <div class="text-sm text-muted">{{ addr.formatted_one_line() }}</div>
+                <div class="text-sm text-muted">Phone: {{ addr.phone }}</div>
+              </div>
+            </label>
+            {% endfor %}
+            <input type="hidden" name="address_id" id="selectedAddrInput" value="{{ selected_address.id if selected_address else addresses[0].id }}">
+          </div>
+          {% endif %}
+
+          <label class="option-card">
+            <input type="radio" name="address_mode" value="new" {% if not addresses %}checked{% endif %}>
+            <div>
+              <strong>Add a new shipping address</strong>
+              <div class="text-sm text-muted">Deliver to a different home, hostel, or office address</div>
+            </div>
+          </label>
+
+          <div id="newAddressFields" style="{% if addresses %}display:none;{% endif %}margin-top:14px;padding:16px;background:var(--cp-bg);border-radius:var(--radius-sm);border:1px solid var(--cp-border);">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="addr-label">Address Label</label>
+                <input id="addr-label" type="text" name="label" class="form-control" value="Home">
+              </div>
+              <div class="form-field">
+                <label for="addr-name">Recipient Name</label>
+                <input id="addr-name" type="text" name="recipient_name" class="form-control" value="{{ current_user.full_name }}">
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="addr-phone">Phone Number</label>
+                <input id="addr-phone" type="tel" name="phone" class="form-control" value="{{ current_user.phone or '' }}" placeholder="+91 98765 43210">
+              </div>
+              <div class="form-field">
+                <label for="addr-pin">Pincode (6 digits)</label>
+                <input id="addr-pin" type="text" name="pincode" class="form-control" placeholder="560001">
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="addr-line1">Street Address</label>
+              <input id="addr-line1" type="text" name="line1" class="form-control" placeholder="House/Flat No., Street, Locality">
+            </div>
+            <div class="form-field">
+              <label for="addr-line2">Landmark / Apartment (optional)</label>
+              <input id="addr-line2" type="text" name="line2" class="form-control">
+            </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="addr-city">City</label>
+                <input id="addr-city" type="text" name="city" class="form-control" placeholder="Bengaluru">
+              </div>
+              <div class="form-field">
+                <label for="addr-state">State</label>
+                <input id="addr-state" type="text" name="state_name" class="form-control" placeholder="Karnataka">
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-between mt-4" style="flex-wrap:wrap;gap:10px;">
+            <a href="/checkout?step=1" class="btn btn-outline">Back</a>
+            <button type="submit" class="btn btn-teal btn-lg">Continue to Payment <i data-lucide="arrow-right"></i></button>
+          </div>
+        </form>
+
+      {% elif step == 3 %}
+        <h2 class="card-title">Step 3: Choose payment method</h2>
+        <div class="alert alert-info mb-3">
+          <span><strong>Demo Payment Notice:</strong> Real card numbers, CVVs, or UPI PINs are never collected or stored on Cart Pulse.</span>
+        </div>
+
+        <form action="/checkout/payment" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+          <label class="option-card">
+            <input type="radio" name="payment_method" value="cod" {% if payment_method != 'simulated_online' %}checked{% endif %}>
+            <div>
+              <strong>Cash on Delivery (COD)</strong>
+              <div class="text-sm text-muted">Pay when your order arrives at your doorstep.</div>
+            </div>
+          </label>
+
+          <label class="option-card">
+            <input type="radio" name="payment_method" value="simulated_online" {% if payment_method == 'simulated_online' %}checked{% endif %}>
+            <div>
+              <strong>Simulated Online Payment (Demo Mode)</strong>
+              <span class="badge badge-warning" style="margin-left:6px;">Simulated</span>
+              <div class="text-sm text-muted">Instantly simulates a successful online payment authorization with a demo reference ID. No real charge occurs.</div>
+            </div>
+          </label>
+
+          <div class="form-field mt-3">
+            <label for="order-notes">Delivery Notes <span class="text-muted">(optional)</span></label>
+            <textarea id="order-notes" name="notes" class="form-control" placeholder="Gate instructions, preferred delivery time...">{{ checkout_notes }}</textarea>
+          </div>
+
+          <div class="flex justify-between mt-4" style="flex-wrap:wrap;gap:10px;">
+            <a href="/checkout?step=2" class="btn btn-outline">Back</a>
+            <button type="submit" class="btn btn-teal btn-lg">Review Order <i data-lucide="arrow-right"></i></button>
+          </div>
+        </form>
+
+      {% elif step == 4 %}
+        <h2 class="card-title">Step 4: Final review &amp; place order</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
+          <div style="background:var(--cp-bg);padding:14px;border-radius:var(--radius-sm);border:1px solid var(--cp-border);">
+            <div class="flex justify-between items-center mb-2">
+              <strong class="text-sm">Shipping To</strong>
+              <a href="/checkout?step=2" class="text-sm" style="color:var(--cp-teal-dark);font-weight:600;">Change</a>
+            </div>
+            <strong>{{ selected_address.recipient_name }}</strong>
+            <div class="text-sm text-muted">{{ selected_address.formatted_one_line() }}</div>
+            <div class="text-sm text-muted">Phone: {{ selected_address.phone }}</div>
+          </div>
+          <div style="background:var(--cp-bg);padding:14px;border-radius:var(--radius-sm);border:1px solid var(--cp-border);">
+            <div class="flex justify-between items-center mb-2">
+              <strong class="text-sm">Payment Method</strong>
+              <a href="/checkout?step=3" class="text-sm" style="color:var(--cp-teal-dark);font-weight:600;">Change</a>
+            </div>
+            <strong>{% if payment_method == 'simulated_online' %}Simulated Online Payment (Demo){% else %}Cash on Delivery{% endif %}</strong>
+            <div class="text-sm text-muted">{% if payment_method == 'simulated_online' %}No real card or money will be charged.{% else %}Pay at delivery.{% endif %}</div>
+          </div>
+        </div>
+
+        {% for line in summary.lines %}
+        <div class="flex items-center justify-between" style="padding:10px 0;border-bottom:1px solid var(--cp-border);">
+          <div>
+            <strong>{{ line.product.name }}</strong>
+            <div class="text-sm text-muted">{{ line.item.quantity }} × {{ line.unit_price_paise | inr }}</div>
+          </div>
+          <strong>{{ line.line_total_paise | inr }}</strong>
+        </div>
+        {% endfor %}
+
+        <form action="/checkout/place-order" method="post" class="mt-4" data-prevent-double-submit>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+          <div class="flex justify-between" style="flex-wrap:wrap;gap:10px;">
+            <a href="/checkout?step=3" class="btn btn-outline">Back</a>
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i data-lucide="lock"></i> Place Order ({{ summary.total_paise | inr }})
+            </button>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+
+    <!-- Summary sidebar -->
+    <aside class="card">
+      <h2 class="card-title">Price Details</h2>
+      <div class="summary-row"><span>Items ({{ summary.item_count }})</span><span>{{ summary.subtotal_paise | inr }}</span></div>
+      {% if summary.discount_paise > 0 %}
+      <div class="summary-row discount"><span>Discount ({{ summary.coupon.code }})</span><span>-{{ summary.discount_paise | inr }}</span></div>
+      {% endif %}
+      <div class="summary-row">
+        <span>Shipping</span>
+        <span>{% if summary.shipping_paise == 0 %}<strong style="color:#027A48;">FREE</strong>{% else %}{{ summary.shipping_paise | inr }}{% endif %}</span>
+      </div>
+      <div class="summary-row total"><span>Payable Total</span><span>{{ summary.total_paise | inr }}</span></div>
+      <p class="text-sm text-muted mt-3" style="margin-bottom:0;">All totals and stock availability are verified atomically on the server when your order is placed.</p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

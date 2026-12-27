@@ -1,0 +1,138 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}{% if product %}Edit Product{% else %}Add New Product{% endif %}{% endblock %}
+{% block admin_content %}
+<div class="mb-3">
+  <a href="/admin/products" class="btn btn-outline btn-sm"><i data-lucide="arrow-left"></i> Back to Products</a>
+</div>
+
+<div class="admin-grid-2">
+  <section class="card">
+    <h2 class="card-title">Product Details</h2>
+    <form action="{% if product %}/admin/products/{{ product.id }}/edit{% else %}/admin/products/new{% endif %}" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="pf-name">Product Name</label>
+          <input id="pf-name" type="text" name="name" value="{{ product.name if product else '' }}" class="form-control" required>
+        </div>
+        <div class="form-field">
+          <label for="pf-sku">SKU (unique)</label>
+          <input id="pf-sku" type="text" name="sku" value="{{ product.sku if product else '' }}" class="form-control" required style="text-transform:uppercase;">
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="pf-cat">Category</label>
+          <select id="pf-cat" name="category_id" class="form-control" required>
+            {% for c in categories %}
+            <option value="{{ c.id }}" {% if product and product.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="pf-brand">Brand</label>
+          <input id="pf-brand" type="text" name="brand" value="{{ product.brand if product else 'Cart Pulse Select' }}" class="form-control">
+        </div>
+      </div>
+
+      <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="form-field">
+          <label for="pf-price">Selling Price (₹)</label>
+          <input id="pf-price" type="number" step="0.01" min="0" name="price_rupees" value="{{ '%.2f'|format(product.price_paise / 100) if product else '' }}" class="form-control" required>
+        </div>
+        <div class="form-field">
+          <label for="pf-mrp">Original MRP (₹)</label>
+          <input id="pf-mrp" type="number" step="0.01" min="0" name="compare_at_rupees" value="{{ '%.2f'|format(product.compare_at_price_paise / 100) if (product and product.compare_at_price_paise) else '' }}" class="form-control">
+        </div>
+        <div class="form-field">
+          <label for="pf-stock">Stock Quantity</label>
+          <input id="pf-stock" type="number" min="0" name="stock_quantity" value="{{ product.stock_quantity if product else 10 }}" class="form-control" required>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="pf-short">Short Description</label>
+        <input id="pf-short" type="text" name="short_description" value="{{ product.short_description if product else '' }}" class="form-control">
+      </div>
+
+      <div class="form-field">
+        <label for="pf-desc">Full Description</label>
+        <textarea id="pf-desc" name="description" class="form-control" style="min-height:110px;">{{ product.description if product else '' }}</textarea>
+      </div>
+
+      <div class="form-field">
+        <label for="pf-specs">Specifications <span class="text-muted">(one "Key: Value" per line)</span></label>
+        <textarea id="pf-specs" name="specs_text" class="form-control" placeholder="Color: Matte Black&#10;Warranty: 1 Year">{{ product.specs_text if product else '' }}</textarea>
+      </div>
+
+      {% if not product %}
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="pf-img-url">Primary Image URL (optional)</label>
+          <input id="pf-img-url" type="text" name="image_url" class="form-control" placeholder="/static/images/... or https://...">
+        </div>
+        <div class="form-field">
+          <label for="pf-img-file">Or Upload Image (PNG/JPG/WebP, max 3MB)</label>
+          <input id="pf-img-file" type="file" name="image_file" accept="image/png,image/jpeg,image/webp" class="form-control" style="padding:7px;">
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="flex gap-3 mt-2 mb-4" style="flex-wrap:wrap;">
+        <label class="checkbox-row"><input type="checkbox" name="is_active" value="1" {% if not product or product.is_active %}checked{% endif %}><span>Active</span></label>
+        <label class="checkbox-row"><input type="checkbox" name="is_featured" value="1" {% if product and product.is_featured %}checked{% endif %}><span>Featured</span></label>
+        <label class="checkbox-row"><input type="checkbox" name="is_bestseller" value="1" {% if product and product.is_bestseller %}checked{% endif %}><span>Bestseller</span></label>
+        <label class="checkbox-row"><input type="checkbox" name="is_new_arrival" value="1" {% if product and product.is_new_arrival %}checked{% endif %}><span>New Arrival</span></label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg">{% if product %}Save Changes{% else %}Create Product{% endif %}</button>
+    </form>
+  </section>
+
+  {% if product %}
+  <section class="card">
+    <h2 class="card-title">Product Images</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;">
+      {% for img in product.images %}
+      <div style="border:1px solid var(--cp-border);border-radius:var(--radius-sm);padding:8px;">
+        <img src="{{ img.image_url }}" alt="{{ img.alt_text }}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;margin-bottom:6px;">
+        <div class="flex justify-between items-center">
+          {% if img.is_primary %}<span class="badge badge-teal">Primary</span>{% else %}<span class="text-sm text-muted">Gallery</span>{% endif %}
+          <form action="/admin/products/{{ product.id }}/images/{{ img.id }}/delete" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--cp-danger);">Delete</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-muted text-sm">No images yet.</p>
+      {% endfor %}
+    </div>
+
+    <h3 style="margin:0 0 10px;font-size:15px;">Add Gallery Image</h3>
+    <form action="/admin/products/{{ product.id }}/images" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-field">
+        <label for="add-img-file">Upload File (PNG/JPG/WebP, max 3MB)</label>
+        <input id="add-img-file" type="file" name="image_file" accept="image/png,image/jpeg,image/webp" class="form-control" style="padding:7px;">
+      </div>
+      <div class="form-field">
+        <label for="add-img-url">Or Approved Image URL</label>
+        <input id="add-img-url" type="text" name="image_url" class="form-control" placeholder="https://... or /static/images/...">
+      </div>
+      <div class="form-field">
+        <label for="add-img-alt">Alt Text</label>
+        <input id="add-img-alt" type="text" name="alt_text" class="form-control" value="{{ product.name }}">
+      </div>
+      <label class="checkbox-row mb-3">
+        <input type="checkbox" name="is_primary" value="1">
+        <span>Set as primary image</span>
+      </label>
+      <button type="submit" class="btn btn-teal btn-block">Add Image</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <h1>Create your account</h1>
+      <p class="lead">Start shopping faster with saved addresses, order tracking, and wishlists.</p>
+
+      {% if error_message %}
+      <div class="alert alert-error mb-3"><span>{{ error_message }}</span></div>
+      {% endif %}
+
+      <form action="/register" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="next" value="{{ next_url }}">
+
+        <div class="form-field">
+          <label for="reg-name">Full Name</label>
+          <input id="reg-name" type="text" name="full_name" value="{{ form_data.get('full_name', '') }}" class="form-control" required placeholder="Priya Sharma">
+        </div>
+
+        <div class="form-field">
+          <label for="reg-email">Email Address</label>
+          <input id="reg-email" type="email" name="email" value="{{ form_data.get('email', '') }}" class="form-control" required placeholder="priya@example.com">
+        </div>
+
+        <div class="form-field">
+          <label for="reg-phone">Phone Number <span class="text-muted">(optional)</span></label>
+          <input id="reg-phone" type="tel" name="phone" value="{{ form_data.get('phone', '') }}" class="form-control" placeholder="+91 98765 43210">
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="reg-password">Password</label>
+            <input id="reg-password" type="password" name="password" class="form-control" required minlength="8" placeholder="8+ chars, letters &amp; numbers">
+          </div>
+          <div class="form-field">
+            <label for="reg-confirm">Confirm Password</label>
+            <input id="reg-confirm" type="password" name="confirm_password" class="form-control" required minlength="8" placeholder="Repeat password">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-teal btn-block btn-lg mt-2">Create Account</button>
+      </form>
+
+      <p class="text-sm text-muted" style="text-align:center;margin:20px 0 0;">
+        Already have an account?
+        <a href="/login?next={{ next_url | urlencode }}" style="color:var(--cp-teal-dark);font-weight:700;">Log in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

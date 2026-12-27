@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block content %}
+{% set is_saved = product.id in wishlist_ids %}
+<div class="container">
+  <div class="breadcrumbs">
+    <a href="/">Home</a> <span>/</span>
+    <a href="/category/{{ product.category.slug }}">{{ product.category.name }}</a> <span>/</span>
+    <span>{{ product.name }}</span>
+  </div>
+
+  <div class="pdp-grid">
+    <!-- Gallery -->
+    <div>
+      <div class="pdp-gallery-main">
+        <img id="pdpMainImage" src="{{ product.primary_image_url }}" alt="{{ product.name }}">
+      </div>
+      {% if product.images|length > 1 %}
+      <div class="pdp-thumbs">
+        {% for img in product.images %}
+        <button type="button" class="pdp-thumb {% if loop.first %}active{% endif %}" data-src="{{ img.image_url }}" data-alt="{{ img.alt_text or product.name }}" aria-label="View image {{ loop.index }}">
+          <img src="{{ img.image_url }}" alt="{{ img.alt_text or product.name }}">
+        </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Product info -->
+    <div class="pdp-info">
+      <div class="flex items-center gap-2" style="flex-wrap:wrap;">
+        <span class="product-brand">{{ product.brand }}</span>
+        <span class="text-muted">·</span>
+        <span class="text-sm text-muted">SKU: {{ product.sku }}</span>
+      </div>
+      <h1>{{ product.name }}</h1>
+
+      <div class="flex items-center gap-3" style="flex-wrap:wrap;">
+        {% if product.rating_count > 0 %}
+        <a href="#reviews" class="rating-pill" style="padding:4px 10px;font-size:13px;">
+          <i data-lucide="star"></i> {{ "%.1f"|format(product.rating_avg) }} ({{ product.rating_count }} review{% if product.rating_count != 1 %}s{% endif %})
+        </a>
+        {% else %}
+        <span class="text-sm text-muted">No reviews yet</span>
+        {% endif %}
+
+        {% if product.stock_quantity > 10 %}
+        <span class="badge badge-success">In Stock ({{ product.stock_quantity }} available)</span>
+        {% elif product.stock_quantity > 0 %}
+        <span class="badge badge-warning">Only {{ product.stock_quantity }} left!</span>
+        {% else %}
+        <span class="badge badge-danger">Out of Stock</span>
+        {% endif %}
+      </div>
+
+      <div class="pdp-price-box">
+        <div class="price-row" style="margin-bottom:4px;">
+          <span class="price-current">{{ product.price_paise | inr }}</span>
+          {% if product.compare_at_price_paise and product.compare_at_price_paise > product.price_paise %}
+          <span class="price-original" style="font-size:16px;">{{ product.compare_at_price_paise | inr }}</span>
+          <span class="badge badge-sale">{{ product.discount_percent }}% OFF</span>
+          {% endif %}
+        </div>
+        <span class="text-sm text-muted">Inclusive of all taxes · Free shipping above {{ free_shipping_threshold_paise | inr }}</span>
+      </div>
+
+      <p style="margin:0 0 16px;color:#344054;">{{ product.short_description or product.description }}</p>
+
+      {% if product.stock_quantity > 0 %}
+      <form action="/cart/add" method="post" id="pdpCartForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        <input type="hidden" name="next" value="/products/{{ product.slug }}">
+
+        <div class="flex items-center gap-3 mb-3">
+          <label for="pdpQtyInput" class="text-sm" style="font-weight:700;">Quantity</label>
+          <div class="qty-control">
+            <button type="button" data-qty-step="-1" aria-label="Decrease quantity">&minus;</button>
+            <input id="pdpQtyInput" type="number" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}">
+            <button type="button" data-qty-step="1" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="pdp-actions">
+        <button type="submit" form="pdpCartForm" class="btn btn-primary btn-lg" style="flex:1;min-width:160px;">
+          <i data-lucide="shopping-cart"></i> Add to Cart
+        </button>
+        <form action="/cart/add" method="post" style="flex:1;min-width:160px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="product_id" value="{{ product.id }}">
+          <input type="hidden" name="quantity" id="buyNowQty" value="1">
+          <input type="hidden" name="buy_now" value="1">
+          <button type="submit" class="btn btn-teal btn-lg btn-block">
+            <i data-lucide="zap"></i> Buy Now
+          </button>
+        </form>
+      </div>
+      {% else %}
+        <div class="alert alert-warning">This item is currently out of stock. Save it to your wishlist to check back later.</div>
+      {% endif %}
+
+      <div class="mt-3">
+        <form action="/wishlist/toggle/{{ product.id }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="next" value="/products/{{ product.slug }}">
+          <button type="submit" class="btn btn-outline btn-sm">
+            <i data-lucide="heart"></i>
+            {% if is_saved %}Saved in Wishlist (Remove){% else %}Save to Wishlist{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Description & Specifications -->
+  <div class="two-col-layout" style="grid-template-columns: 1.1fr 0.9fr;padding-top:0;">
+    <section class="card">
+      <h2 class="card-title">Product Description</h2>
+      <p style="margin:0;white-space:pre-line;color:#344054;">{{ product.description }}</p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Specifications</h2>
+      {% if product.parsed_specs %}
+      <table class="specs-table">
+        <tbody>
+          {% for key, val in product.parsed_specs %}
+          <tr><th>{{ key }}</th><td>{{ val }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="text-muted" style="margin:0;">Category: {{ product.category.name }} · Brand: {{ product.brand }} · SKU: {{ product.sku }}</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Reviews -->
+  <section class="card mb-4" id="reviews">
+    <h2 class="card-title">Customer Reviews</h2>
+    <div class="reviews-grid">
+      <div>
+        <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px;">
+          <strong style="font-size:36px;color:var(--cp-navy);">{{ "%.1f"|format(product.rating_avg) }}</strong>
+          <span class="text-muted">out of 5 ({{ product.rating_count }} review{% if product.rating_count != 1 %}s{% endif %})</span>
+        </div>
+        {% for star in [5, 4, 3, 2, 1] %}
+          {% set cnt = rating_distribution[star] %}
+          {% set pct = (cnt * 100 / product.rating_count) if product.rating_count > 0 else 0 %}
+          <div class="rating-bar-row">
+            <span style="width:28px;">{{ star }}★</span>
+            <div class="rating-bar-track"><div class="rating-bar-fill" style="width:{{ pct }}%;"></div></div>
+            <span class="text-muted" style="width:24px;text-align:right;">{{ cnt }}</span>
+          </div>
+        {% endfor %}
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--cp-border);">
+          {% if current_user %}
+          <h3 style="margin:0 0 10px;font-size:15px;">{% if user_review %}Update Your Review{% else %}Write a Review{% endif %}</h3>
+          <form action="/products/{{ product.slug }}/reviews" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="form-field">
+              <label for="rev-rating">Rating</label>
+              <select id="rev-rating" name="rating" class="form-control" required>
+                {% for s in [5, 4, 3, 2, 1] %}
+                <option value="{{ s }}" {% if user_review and user_review.rating == s %}selected{% endif %}>{{ s }} Star{% if s != 1 %}s{% endif %}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="rev-title">Headline</label>
+              <input id="rev-title" type="text" name="title" class="form-control" value="{{ user_review.title if user_review else '' }}" placeholder="Summarize your experience">
+            </div>
+            <div class="form-field">
+              <label for="rev-comment">Review</label>
+              <textarea id="rev-comment" name="comment" class="form-control" required placeholder="What did you like or dislike?">{{ user_review.comment if user_review else '' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Submit Review</button>
+          </form>
+          {% else %}
+          <p class="text-sm text-muted">Want to share your feedback? <a href="/login?next=/products/{{ product.slug }}" style="color:var(--cp-teal-dark);font-weight:700;">Log in to write a review</a>.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div>
+        {% if product.reviews %}
+          {% for rev in product.reviews %}
+          <article class="review-card">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="rating-pill"><i data-lucide="star"></i> {{ rev.rating }}</span>
+                <strong>{{ rev.title or "Customer Review" }}</strong>
+                {% if rev.is_verified_purchase %}
+                <span class="badge badge-success">Verified Purchase</span>
+                {% endif %}
+              </div>
+              <span class="text-sm text-muted">{{ rev.created_at | date_only }}</span>
+            </div>
+            <p style="margin:0 0 6px;color:#344054;">{{ rev.comment }}</p>
+            <span class="text-sm text-muted">By {{ rev.user.full_name }}</span>
+          </article>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted">No customer reviews yet. Be the first to review this product!</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Products -->
+  {% if related_products %}
+  <section class="section-block">
+    <div class="section-header">
+      <h2>Related Products</h2>
+      <a href="/category/{{ product.category.slug }}" class="section-link">More in {{ product.category.name }} <i data-lucide="arrow-right" style="width:16px;height:16px;"></i></a>
+    </div>
+    <div class="product-grid">
+      {% for product in related_products %}
+        {% include "partials/product_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

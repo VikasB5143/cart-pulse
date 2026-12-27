@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EEF2F6"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <g transform="translate(240, 165)" fill="none" stroke="#667085" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.55">
+    <path d="M10 18h26l22 92h84l18-64H48"/>
+    <circle cx="70" cy="128" r="10"/>
+    <circle cx="134" cy="128" r="10"/>
+    <path d="M62 72h22l10-20 14 40 12-20h20" stroke="#00BFA6"/>
+  </g>
+  <text x="320" y="345" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#475467">Cart Pulse</text>
+</svg>

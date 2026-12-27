@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container" style="padding:64px 20px;">
+  <div class="empty-state" style="max-width:560px;margin:0 auto;">
+    <div class="empty-state-icon">
+      <i data-lucide="compass" style="width:28px;height:28px;"></i>
+    </div>
+    <h3>404 — Page Not Found</h3>
+    <p>{{ error_message or "We couldn't find that product or page. Try searching our catalog instead." }}</p>
+    <div class="flex gap-2" style="justify-content:center;flex-wrap:wrap;">
+      <a href="/" class="btn btn-primary">Go to Homepage</a>
+      <a href="/products" class="btn btn-outline">Browse Products</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

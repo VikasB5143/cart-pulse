@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title or "Admin — Cart Pulse" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="admin-body">
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+      <div class="admin-brand">
+        <span class="brand-icon" style="background:rgba(255,255,255,0.08);width:36px;height:36px;">
+          <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+            <path d="M3 6h4l2.8 12.2a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 1.9-1.4L25 10H8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9.5 14h2.5l1.6-3.2 2.2 6.2 1.6-3h2.8" stroke="#00BFA6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div>
+          <strong>Cart Pulse</strong>
+          <span>Admin Console</span>
+        </div>
+      </div>
+
+      <nav class="admin-nav">
+        <a href="/admin" class="{% if active_admin_nav == 'dashboard' %}active{% endif %}"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+        <a href="/admin/orders" class="{% if active_admin_nav == 'orders' %}active{% endif %}"><i data-lucide="shopping-bag"></i> Orders</a>
+        <a href="/admin/products" class="{% if active_admin_nav == 'products' %}active{% endif %}"><i data-lucide="box"></i> Products</a>
+        <a href="/admin/categories" class="{% if active_admin_nav == 'categories' %}active{% endif %}"><i data-lucide="layers"></i> Categories</a>
+        <a href="/admin/inventory" class="{% if active_admin_nav == 'inventory' %}active{% endif %}"><i data-lucide="warehouse"></i> Inventory</a>
+        <a href="/admin/coupons" class="{% if active_admin_nav == 'coupons' %}active{% endif %}"><i data-lucide="ticket-percent"></i> Coupons</a>
+        <a href="/admin/customers" class="{% if active_admin_nav == 'customers' %}active{% endif %}"><i data-lucide="users"></i> Customers</a>
+      </nav>
+
+      <div class="admin-sidebar-footer">
+        <a href="/" style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--radius-sm);color:#D0D5DD;font-size:13.5px;font-weight:600;">
+          <i data-lucide="external-link" style="width:16px;height:16px;"></i> View Storefront
+        </a>
+        <form action="/logout" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" style="width:100%;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--radius-sm);background:transparent;border:none;color:#FDA4AF;font-size:13.5px;font-weight:600;">
+            <i data-lucide="log-out" style="width:16px;height:16px;"></i> Log Out
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="flex items-center gap-3">
+          <button type="button" class="admin-mobile-btn" id="adminSidebarToggle" aria-label="Toggle admin sidebar">
+            <i data-lucide="menu"></i>
+          </button>
+          <h1>{% block admin_title %}Dashboard{% endblock %}</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-sm text-muted">{{ current_user.full_name }}</span>
+          <span class="badge badge-teal">Admin</span>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        {% include "partials/alerts.html" %}
+        {% block admin_content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <script src="/static/js/admin.js" defer></script>
+</body>
+</html>

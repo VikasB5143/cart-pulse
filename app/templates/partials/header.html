@@ -1,0 +1,149 @@
+<div class="top-promo-bar">
+  <div class="container top-promo-inner">
+    <span>Free shipping on orders above <strong>{{ free_shipping_threshold_paise | inr }}</strong> · Use code <strong>PULSE10</strong> for 10% off</span>
+    <div class="top-promo-links">
+      <a href="/products?deals=1">Today's Deals</a>
+      <a href="/pages/faq">Help &amp; FAQ</a>
+      <a href="/pages/contact">Contact</a>
+      {% if current_user and current_user.is_admin %}
+      <a href="/admin" style="color: #5EF2DD; font-weight: 700;">Admin Console</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container header-main">
+    <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileDrawer">
+      <i data-lucide="menu"></i>
+    </button>
+
+    <a href="/" class="brand-mark" aria-label="Cart Pulse Home">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+          <path d="M3 6h4l2.8 12.2a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 1.9-1.4L25 10H8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9.5 14h2.5l1.6-3.2 2.2 6.2 1.6-3h2.8" stroke="#00BFA6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="23.5" r="1.8" fill="#FFFFFF"/>
+          <circle cx="21" cy="23.5" r="1.8" fill="#FFFFFF"/>
+        </svg>
+      </span>
+      <span>
+        <span class="brand-wordmark">Cart<span>Pulse</span></span>
+        <span class="brand-tagline">Shop at the speed of discovery.</span>
+      </span>
+    </a>
+
+    <form action="/products" method="get" class="header-search" role="search">
+      <label for="header-search-input" class="sr-only">Search products</label>
+      <input
+        id="header-search-input"
+        type="search"
+        name="q"
+        value="{{ search_query or '' }}"
+        placeholder="Search headphones, sneakers, cookware, brands..."
+        autocomplete="off"
+      >
+      <button type="submit" aria-label="Search">
+        <i data-lucide="search" style="width:16px;height:16px;"></i>
+        <span>Search</span>
+      </button>
+    </form>
+
+    <div class="header-actions">
+      <div class="account-dropdown">
+        <button
+          type="button"
+          class="header-action-btn"
+          id="accountMenuBtn"
+          aria-haspopup="menu"
+          aria-expanded="false"
+        >
+          <i data-lucide="user"></i>
+          <span class="header-action-label">
+            {% if current_user %}{{ current_user.full_name.split(' ')[0] }}{% else %}Account{% endif %}
+          </span>
+        </button>
+        <div class="dropdown-menu" id="accountDropdownMenu" role="menu">
+          {% if current_user %}
+            <div class="dropdown-header">
+              <strong>{{ current_user.full_name }}</strong>
+              <span>{{ current_user.email }}</span>
+            </div>
+            <a href="/account" class="dropdown-item" role="menuitem"><i data-lucide="user-check"></i> My Profile</a>
+            <a href="/account/orders" class="dropdown-item" role="menuitem"><i data-lucide="package"></i> My Orders</a>
+            <a href="/account/addresses" class="dropdown-item" role="menuitem"><i data-lucide="map-pin"></i> Saved Addresses</a>
+            <a href="/account/wishlist" class="dropdown-item" role="menuitem"><i data-lucide="heart"></i> Wishlist</a>
+            {% if current_user.is_admin %}
+            <a href="/admin" class="dropdown-item" role="menuitem"><i data-lucide="layout-dashboard"></i> Admin Dashboard</a>
+            {% endif %}
+            <form action="/logout" method="post" style="margin-top:4px;border-top:1px solid var(--cp-border);padding-top:4px;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="dropdown-item danger" role="menuitem">
+                <i data-lucide="log-out"></i> Log Out
+              </button>
+            </form>
+          {% else %}
+            <div class="dropdown-header">
+              <strong>Welcome to Cart Pulse</strong>
+              <span>Track orders, save wishlist &amp; faster checkout</span>
+            </div>
+            <a href="/login" class="dropdown-item" role="menuitem"><i data-lucide="log-in"></i> Log In</a>
+            <a href="/register" class="dropdown-item" role="menuitem"><i data-lucide="user-plus"></i> Create Account</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <a href="/account/wishlist" class="header-action-btn" aria-label="Wishlist">
+        <i data-lucide="heart"></i>
+        <span class="header-action-label">Wishlist</span>
+        <span class="count-badge" id="headerWishlistBadge" {% if wishlist_count == 0 %}style="display:none;"{% endif %}>{{ wishlist_count }}</span>
+      </a>
+
+      <a href="/cart" class="header-action-btn" aria-label="Shopping Cart">
+        <i data-lucide="shopping-cart"></i>
+        <span class="header-action-label">Cart</span>
+        <span class="count-badge {% if cart_count > 0 %}badge-sale{% endif %}">{{ cart_count }}</span>
+      </a>
+    </div>
+  </div>
+
+  <nav class="cat-nav" aria-label="Categories">
+    <div class="container cat-nav-inner">
+      <div class="cat-dropdown-wrap">
+        <a href="/products" class="cat-nav-link">
+          <i data-lucide="grid" style="width:15px;height:15px;"></i>
+          All Categories
+          <i data-lucide="chevron-down" style="width:14px;height:14px;"></i>
+        </a>
+        <div class="cat-mega-panel">
+          {% for cat in nav_categories %}
+          <a href="/category/{{ cat.slug }}" class="cat-mega-item">
+            <span>{{ cat.name }}</span>
+            <i data-lucide="chevron-right" style="width:14px;height:14px;color:var(--cp-muted);"></i>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% for cat in nav_categories %}
+      <a href="/category/{{ cat.slug }}" class="cat-nav-link {% if active_category_slug is defined and active_category_slug == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+      {% endfor %}
+      <a href="/products?deals=1" class="cat-nav-link deals-link">Deals &amp; Offers</a>
+      <a href="/products?tag=new" class="cat-nav-link">New Arrivals</a>
+    </div>
+  </nav>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <strong class="text-sm text-muted">Browse Categories</strong>
+    <div class="mobile-drawer-links">
+      <a href="/products">All Products</a>
+      {% for cat in nav_categories %}
+      <a href="/category/{{ cat.slug }}">{{ cat.name }}</a>
+      {% endfor %}
+      <a href="/products?deals=1" style="color:var(--cp-sale);">Deals &amp; Offers</a>
+      <a href="/products?tag=new">New Arrivals</a>
+      <a href="/pages/about">About</a>
+      <a href="/pages/contact">Contact</a>
+      <a href="/pages/faq">FAQ</a>
+    </div>
+  </div>
+</header>
